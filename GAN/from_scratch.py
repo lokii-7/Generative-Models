@@ -32,7 +32,7 @@ for i in range(epochs):
         x_r = discriminator(x)   # real
         x_g = discriminator(x_.detach())     # fake — detach so G gets no gradient here
 
-        loss_dis = -1 * (torch.log(x_r).sum() + torch.log(1 - x_g).sum())
+        loss_dis = -1 * (torch.log(x_r+1e-8).mean() + torch.log(1 - x_g+1e-8).mean())
 
         optim2.zero_grad()
         loss_dis.backward()
@@ -41,7 +41,7 @@ for i in range(epochs):
         # ── Step 2: Update Generator ───────────────────────────
         x_g = discriminator(x_)# re-evaluate without detach
 
-        loss_gen = -torch.log(x_g).sum()    
+        loss_gen = -torch.log(x_g+1e-8).mean()    
         optim1.zero_grad()
         loss_gen.backward()
         optim1.step()

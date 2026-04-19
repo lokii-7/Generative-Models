@@ -5,7 +5,7 @@ from torch.utils.data import DataLoader
 
 def loss_function(x, x_pred, mu, log_var,epoch):
     kl_weight = min(1.0, epoch / 10)
-    loss = (x_pred - x).square().mean() - kl_weight*(0.5*torch.mean(1 + log_var - torch.square(mu) - torch.exp(log_var)))
+    loss = (x_pred - x).square().sum() - kl_weight*(0.5*torch.sum(1 + log_var - torch.square(mu) - torch.exp(log_var)))
     return loss
 
 # Here MNIST's dataset will be there

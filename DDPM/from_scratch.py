@@ -50,9 +50,9 @@ def decoder(model,z_t,t):
 @torch.no_grad()
 def sample(model, T, shape,alpha,beta):
     z_t = torch.randn(*shape)
-    for t in range(T,1,-1):
+    for t in range(T-1,-1,-1):
         # z_tm1_ = (1/torch.sqrt(1-beta[t]))*z_t - (beta[t]/(torch.sqrt(1 - beta[T])*torch.sqrt(1-alpha[T])))*model.predict(z_t,t)
-        t_batch = torch.full((shape[0]), t, dtype=torch.long)
+        t_batch = torch.full((shape[0],), t, dtype=torch.long)
         a_t = alpha[t]
         a_tm1 = alpha[t-1]
         b_t = beta[t]
@@ -60,10 +60,11 @@ def sample(model, T, shape,alpha,beta):
         mu = (1 - a_tm1)*torch.sqrt(1-b_t)*z_t/(1-a_t) + torch.sqrt(a_tm1)*b_t*x_0/(1-a_t)
 
         if t>0:
-            noise = torch.randn_like(*z_t)
-            z_t = mu + (b_t * (1-a_tm1)*noise/(1-a_t))
-        else:
-            z_t = mu
+            noise = torch.randn_like(z_t)
+            z_t = mu + torch.sqrt((b_t * (1-a_tm1))/(1-a_t))*noise
+        if t == 0:
+            z_t = x_0
+            continue
     
     return z_t.clamp(-1,1)
 
@@ -95,10 +96,9 @@ for i in range(60):
         t_batch = torch.full((B,), t_int, dtype=torch.long)
         z_t = encoder(x,t_int,alpha_bar)
 
-        z_tm1 = q_prior(z_t, x,t_int,beta,alpha_bar)
         z_tm1_pred = decoder(model,z_t,t_batch)
 
-        loss = (z_tm1_pred - z_tm1).square().mean()
+        loss = (z_tm1_pred - x).square().mean()
         
         optimizer.zero_grad()
 

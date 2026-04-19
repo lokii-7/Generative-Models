@@ -46,8 +46,7 @@ class VAEDecoder(nn.Module):
             nn.Linear(hidden_dim, hidden_dim),
             nn.ReLU(),
             nn.Linear(hidden_dim, self.img_dim),
-            nn.Sigmoid()   # output in [0,1] — matches MNIST pixel range
-        )
+            nn.Tanh()   )
 
     def forward(self, z):
         x_hat = self.net(z)                     # (B, 784)
